@@ -1,0 +1,1690 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>星火人才智能助手 Demo</title>
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --panel: #ffffff;
+      --ink: #172033;
+      --muted: #637083;
+      --line: #dfe4ec;
+      --soft: #eef3f7;
+      --blue: #1f6fba;
+      --teal: #137d72;
+      --green: #2f7d46;
+      --amber: #a96700;
+      --red: #b5383b;
+      --violet: #6850a8;
+      --shadow: 0 10px 24px rgba(17, 32, 55, .08);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 64px;
+      padding: 0 28px;
+      background: rgba(255, 255, 255, .96);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 260px;
+    }
+
+    .mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      color: #fff;
+      background: #194a7a;
+      font-weight: 800;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .brand-subtitle {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f3f6fa;
+    }
+
+    .tab {
+      min-height: 36px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 6px;
+      color: var(--muted);
+      background: transparent;
+      white-space: nowrap;
+    }
+
+    .tab.active {
+      color: var(--ink);
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(17, 32, 55, .12);
+      font-weight: 700;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--teal);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    main {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      padding: 22px 28px 32px;
+      overflow-x: hidden;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .view-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.25;
+    }
+
+    .intro {
+      max-width: 760px;
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      min-width: 0;
+    }
+
+    .select, .input {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink);
+      padding: 0 12px;
+      outline: none;
+    }
+
+    .input {
+      width: min(420px, 100%);
+    }
+
+    .primary, .secondary, .icon-button {
+      min-height: 38px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      padding: 0 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .primary {
+      color: #fff;
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .secondary {
+      color: var(--ink);
+      background: #fff;
+      border-color: var(--line);
+    }
+
+    .icon-button {
+      width: 38px;
+      padding: 0;
+      justify-content: center;
+      background: #fff;
+      border-color: var(--line);
+      color: var(--muted);
+    }
+
+    .grid-employee {
+      display: grid;
+      grid-template-columns: minmax(380px, 1.1fr) minmax(420px, .9fr);
+      gap: 18px;
+      align-items: start;
+      min-width: 0;
+    }
+
+    .grid-leader {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(360px, .95fr);
+      gap: 18px;
+      align-items: start;
+      min-width: 0;
+    }
+
+    .grid-course {
+      display: grid;
+      grid-template-columns: minmax(280px, .65fr) minmax(520px, 1.35fr);
+      gap: 18px;
+      align-items: start;
+      min-width: 0;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      min-width: 0;
+    }
+
+    .panel-note {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .panel-body {
+      padding: 18px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat {
+      min-height: 82px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .stat-value {
+      margin-top: 7px;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .stat-foot {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .skill-list, .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: #344255;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .tag.blue { background: #e8f2fd; color: #185f9e; }
+    .tag.teal { background: #e7f5f2; color: #116b62; }
+    .tag.green { background: #ebf6ee; color: #286b3c; }
+    .tag.amber { background: #fff2dc; color: #8a5600; }
+    .tag.red { background: #fcebec; color: #9b3033; }
+    .tag.violet { background: #f0ecfb; color: #5f4a99; }
+
+    .chat-panel {
+      overflow: hidden;
+    }
+
+    .quick-prompts {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfe;
+    }
+
+    .quick-prompts button {
+      min-height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: #344255;
+      font-size: 13px;
+    }
+
+    .messages {
+      height: 420px;
+      overflow: auto;
+      padding: 18px;
+      background: #fbfcfe;
+      min-width: 0;
+    }
+
+    .stack {
+      min-width: 0;
+    }
+
+    .message {
+      display: flex;
+      margin-bottom: 12px;
+    }
+
+    .message.user {
+      justify-content: flex-end;
+    }
+
+    .bubble {
+      max-width: 86%;
+      padding: 11px 13px;
+      border-radius: 8px;
+      line-height: 1.65;
+      font-size: 14px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .message.user .bubble {
+      color: #fff;
+      background: #245f99;
+      border-color: #245f99;
+    }
+
+    .chat-input {
+      display: flex;
+      gap: 10px;
+      padding: 14px 18px;
+      border-top: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .chat-input input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .recommendations {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .course-card, .person-card, .report-row {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .course-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 86px;
+      gap: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .card-meta {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .score {
+      align-self: start;
+      text-align: center;
+      padding: 10px 6px;
+      border-radius: 7px;
+      background: #edf7f5;
+      color: var(--teal);
+      font-weight: 900;
+    }
+
+    .score small {
+      display: block;
+      margin-top: 3px;
+      color: #5e7f7a;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .summary-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .summary-item {
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 10px;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .summary-item strong {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .chart-card {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      min-height: 122px;
+    }
+
+    .chart-title {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .bar {
+      display: grid;
+      grid-template-columns: 72px 1fr 34px;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #edf1f5;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--blue);
+    }
+
+    .bar-fill.green { background: var(--green); }
+    .bar-fill.amber { background: var(--amber); }
+    .bar-fill.violet { background: var(--violet); }
+    .bar-fill.teal { background: var(--teal); }
+
+    .report-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .report-row {
+      display: grid;
+      grid-template-columns: 138px 1fr;
+      gap: 14px;
+    }
+
+    .report-type {
+      color: var(--blue);
+      font-weight: 900;
+      line-height: 1.5;
+    }
+
+    .report-content {
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .people-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .person-card {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 12px;
+    }
+
+    .person-card .avatar {
+      width: 42px;
+      height: 42px;
+      font-size: 14px;
+    }
+
+    .person-main h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .person-main p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 13px;
+    }
+
+    .finder {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .finder .input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .course-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .course-list button {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      text-align: left;
+      color: var(--ink);
+    }
+
+    .course-list button.active {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(31, 111, 186, .12);
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .analysis-box {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      min-height: 118px;
+    }
+
+    .analysis-box h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+    }
+
+    .analysis-box p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 13px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.55;
+    }
+
+    th {
+      color: #23324a;
+      background: #eef3f8;
+      font-weight: 900;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 20px;
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      line-height: 1.7;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 1120px) {
+      .grid-employee, .grid-leader, .grid-course {
+        grid-template-columns: 1fr;
+      }
+
+      .stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        position: static;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px;
+      }
+
+      .brand {
+        min-width: 0;
+      }
+
+      .tabs {
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .tab {
+        flex: 0 0 auto;
+      }
+
+      main {
+        padding: 16px 14px 24px;
+      }
+
+      .view-header {
+        flex-direction: column;
+      }
+
+      .toolbar {
+        justify-content: flex-start;
+        width: 100%;
+      }
+
+      .toolbar .select, .toolbar .secondary {
+        width: 100%;
+      }
+
+      .panel-header {
+        display: block;
+      }
+
+      .panel-note {
+        display: block;
+        max-width: 100%;
+        text-align: left;
+        margin-top: 4px;
+      }
+
+      .tabs {
+        overflow-x: auto;
+      }
+
+      .stat-grid, .chart-grid, .analysis-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .course-card, .report-row {
+        grid-template-columns: 1fr;
+      }
+
+      .messages {
+        height: 360px;
+      }
+
+      .finder, .chat-input {
+        flex-direction: column;
+      }
+
+      .chat-input .primary, .finder .primary {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">星</div>
+        <div>
+          <div class="brand-title">星火人才智能助手</div>
+          <div class="brand-subtitle">员工成长自助查询 · 领导人才洞察 · 课程 AI 匹配</div>
+        </div>
+      </div>
+      <nav class="tabs" aria-label="功能视角">
+        <button class="tab active" data-view="employee">员工成长助手</button>
+        <button class="tab" data-view="leader">团队人才洞察</button>
+        <button class="tab" data-view="course">课程 AI 分析</button>
+      </nav>
+      <div class="user-chip">
+        <span class="avatar">数</span>
+        <span>演示账号：数转办</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="view active" id="employee-view">
+        <div class="view-header">
+          <div>
+            <h1>我的成长助手</h1>
+            <p class="intro">员工不需要默认生成一张完整报告。这里以对话 Agent 为主，围绕积分、经历、等级和课程推荐做轻量查询，必要时再展开明细。</p>
+          </div>
+          <div class="toolbar">
+            <label>
+              <select class="select" id="employee-select" aria-label="选择员工"></select>
+            </label>
+            <button class="secondary" id="export-growth">生成成长档案</button>
+          </div>
+        </div>
+
+        <div class="grid-employee">
+          <section class="panel chat-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">对话式查询</h2>
+              <span class="panel-note">高频入口：问什么答什么</span>
+            </div>
+            <div class="quick-prompts" id="quick-prompts"></div>
+            <div class="messages" id="messages"></div>
+            <form class="chat-input" id="chat-form">
+              <input class="input" id="chat-text" placeholder="输入问题，例如：我适合学什么课程？" />
+              <button class="primary" type="submit">发送</button>
+            </form>
+          </section>
+
+          <div class="stack">
+            <section class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">个人概况</h2>
+                <span class="panel-note" id="profile-update"></span>
+              </div>
+              <div class="panel-body">
+                <div class="stat-grid" id="employee-stats"></div>
+                <div class="skill-list" id="employee-tags"></div>
+                <div class="summary-list" id="employee-summary"></div>
+              </div>
+            </section>
+
+            <section class="panel" style="margin-top:18px;">
+              <div class="panel-header">
+                <h2 class="panel-title">AI 推荐课程与机会</h2>
+                <span class="panel-note">基于画像 + 课程内容匹配</span>
+              </div>
+              <div class="panel-body">
+                <div class="recommendations" id="recommendations"></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="leader-view">
+        <div class="view-header">
+          <div>
+            <h1>团队人才洞察</h1>
+            <p class="intro">领导侧以报告和看板为主，直接看到手底下有哪些人才、哪些人做得好、谁适合培养或匹配到项目机会。</p>
+          </div>
+          <div class="toolbar">
+            <select class="select" id="department-filter" aria-label="筛选部门"></select>
+            <button class="secondary" id="refresh-report">刷新报告</button>
+          </div>
+        </div>
+
+        <div class="grid-leader">
+          <div>
+            <section class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">人才总览</h2>
+                <span class="panel-note">按等级、技能、积分看团队结构</span>
+              </div>
+              <div class="panel-body">
+                <div class="stat-grid" id="leader-stats"></div>
+                <div class="chart-grid" id="leader-charts" style="margin-top:14px;"></div>
+              </div>
+            </section>
+
+            <section class="panel" style="margin-top:18px;">
+              <div class="panel-header">
+                <h2 class="panel-title">优秀人才报告</h2>
+                <span class="panel-note">一张报告，按岗位方向突出多人</span>
+              </div>
+              <div class="panel-body">
+                <div class="report-list" id="excellent-report"></div>
+              </div>
+            </section>
+          </div>
+
+          <div>
+            <section class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">项目/机会找人</h2>
+                <span class="panel-note">支持技能、课程、经历语义匹配</span>
+              </div>
+              <div class="panel-body">
+                <div class="finder">
+                  <input class="input" id="talent-query" value="找懂 PLC 和自动控制的人" />
+                  <button class="primary" id="find-talent">找人</button>
+                </div>
+                <div class="people-grid" id="talent-results"></div>
+              </div>
+            </section>
+
+            <section class="panel" style="margin-top:18px;">
+              <div class="panel-header">
+                <h2 class="panel-title">晋级候选推荐</h2>
+                <span class="panel-note">中级到高级的培养对象</span>
+              </div>
+              <div class="panel-body">
+                <div class="people-grid" id="promotion-list"></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="course-view">
+        <div class="view-header">
+          <div>
+            <h1>课程 AI 分析</h1>
+            <p class="intro">当成长路径还不完整时，先让 AI 读取课程内容，自动判断主题、技能、难度、适合人群，再和员工画像匹配。</p>
+          </div>
+          <div class="toolbar">
+            <button class="secondary" id="auto-tag-all">批量 AI 打标</button>
+          </div>
+        </div>
+
+        <div class="grid-course">
+          <section class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">课程库</h2>
+              <span class="panel-note">来自培训计划数据</span>
+            </div>
+            <div class="panel-body">
+              <div class="course-list" id="course-list"></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title" id="course-analysis-title">课程分析结果</h2>
+              <span class="panel-note">管理员可确认或修改标签</span>
+            </div>
+            <div class="panel-body">
+              <div class="analysis-grid" id="course-analysis"></div>
+              <h3 style="font-size:15px;margin:18px 0 10px;">适合推荐给谁</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>人员</th>
+                      <th>岗位/等级</th>
+                      <th>匹配理由</th>
+                      <th>匹配度</th>
+                    </tr>
+                  </thead>
+                  <tbody id="course-match-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <p class="footer-note">Demo 说明：当前页面为静态原型，数据为示例。真实建设时，积分、资格、课程、报名状态、学习记录、技能标签和回写审批应接入星火计划平台及相关数据源。</p>
+    </main>
+  </div>
+
+  <script>
+    const employees = [
+      {
+        id: "E001",
+        name: "张明",
+        dept: "设备管理科",
+        team: "制丝设备组",
+        role: "设备工程师",
+        level: "中级工程师",
+        score: 86,
+        targetLevel: "高级工程师",
+        nextGap: 14,
+        years: 9,
+        qualification: ["工程师资格", "特种作业操作证", "PLC 项目经历"],
+        skills: ["PLC", "自动控制", "设备诊断", "电气维护"],
+        courses: ["PLC 控制系统维护", "智能制造能力提升班"],
+        competitions: ["厂级设备维修技能竞赛二等奖"],
+        projects: ["制丝线 PLC 程序优化", "设备点检数据化试点"],
+        awards: ["2025 年度优秀员工"],
+        assessment: "近三年考核：优秀、称职、优秀",
+        specialty: "掌握自动控制原理、PLC 编程与设备故障排查。",
+        performance: "参与制丝设备数据采集改造，减少停机排查时间。",
+        political: "群众",
+        phone: "138****1120"
+      },
+      {
+        id: "E002",
+        name: "李娜",
+        dept: "数字化转型办公室",
+        team: "数据应用组",
+        role: "数据分析工程师",
+        level: "中级工程师",
+        score: 92,
+        targetLevel: "高级工程师",
+        nextGap: 8,
+        years: 7,
+        qualification: ["计算机技术资格", "工程师资格"],
+        skills: ["Python", "SQL", "数据分析", "BI 报表"],
+        courses: ["Python 数据分析实战", "大数据分析工程师培训认证"],
+        competitions: ["数字化应用创新赛一等奖"],
+        projects: ["生产质量数据看板", "能耗异常分析模型"],
+        awards: ["数字化转型先进个人"],
+        assessment: "近三年考核：优秀、优秀、优秀",
+        specialty: "熟悉 Python、SQL 和生产经营数据建模。",
+        performance: "主导质量追溯看板建设，支撑车间快速定位异常批次。",
+        political: "中共党员",
+        phone: "139****2488"
+      },
+      {
+        id: "E003",
+        name: "王涛",
+        dept: "卷包车间",
+        team: "卷包工艺组",
+        role: "工艺技术员",
+        level: "基础工程师",
+        score: 64,
+        targetLevel: "中级工程师",
+        nextGap: 16,
+        years: 4,
+        qualification: ["岗位工作证"],
+        skills: ["工艺参数", "质量分析", "现场改善"],
+        courses: ["质量工具基础", "工艺参数优化入门"],
+        competitions: ["车间质量改善竞赛优秀奖"],
+        projects: ["卷包质量波动分析"],
+        awards: ["班组改善之星"],
+        assessment: "近三年考核：称职、称职、优秀",
+        specialty: "熟悉卷包工艺参数和质量异常分析。",
+        performance: "参与卷包过程质量波动治理，提出参数调整建议。",
+        political: "共青团员",
+        phone: "137****0309"
+      },
+      {
+        id: "E004",
+        name: "陈磊",
+        dept: "动力能源部",
+        team: "能源运维组",
+        role: "能源工程师",
+        level: "高级工程师",
+        score: 118,
+        targetLevel: "专家骨干",
+        nextGap: 12,
+        years: 13,
+        qualification: ["高级工程师资格", "注册安全工程师"],
+        skills: ["能源管理", "设备诊断", "自动控制", "项目管理"],
+        courses: ["能源数据分析", "设备故障诊断进阶"],
+        competitions: ["省级节能创新案例优秀奖"],
+        projects: ["空压站能效优化", "能源管理系统改造"],
+        awards: ["厂级技术能手"],
+        assessment: "近三年考核：优秀、优秀、称职",
+        specialty: "擅长能源系统优化、自动控制和大型改造项目组织。",
+        performance: "推动空压站节能改造，形成可复制的能效优化方案。",
+        political: "中共党员",
+        phone: "136****9951"
+      },
+      {
+        id: "E005",
+        name: "赵敏",
+        dept: "生产管理部",
+        team: "计划调度组",
+        role: "计划调度专员",
+        level: "基础工程师",
+        score: 70,
+        targetLevel: "中级工程师",
+        nextGap: 10,
+        years: 5,
+        qualification: ["计算机应用能力证书"],
+        skills: ["生产排程", "Excel 建模", "数据看板"],
+        courses: ["Excel 自动化办公", "生产排程基础"],
+        competitions: [],
+        projects: ["月度排程模板优化"],
+        awards: ["优秀班组成员"],
+        assessment: "近三年考核：称职、优秀、称职",
+        specialty: "熟悉生产排程和数据报表整理。",
+        performance: "优化月度排程统计模板，提高排班数据汇总效率。",
+        political: "群众",
+        phone: "135****7782"
+      },
+      {
+        id: "E006",
+        name: "刘洋",
+        dept: "设备管理科",
+        team: "卷包设备组",
+        role: "维修技师",
+        level: "中级工程师",
+        score: 88,
+        targetLevel: "高级工程师",
+        nextGap: 12,
+        years: 10,
+        qualification: ["技师等级证书", "电工操作证"],
+        skills: ["机械维修", "设备诊断", "自动控制", "现场带教"],
+        courses: ["设备故障诊断进阶", "智能制造能力提升班"],
+        competitions: ["设备维修技能竞赛一等奖"],
+        projects: ["卷包设备故障知识库建设"],
+        awards: ["技术攻关先进个人"],
+        assessment: "近三年考核：优秀、优秀、优秀",
+        specialty: "擅长卷包设备维修、故障诊断和一线带教。",
+        performance: "沉淀常见故障处理手册，支撑班组快速排障。",
+        political: "中共党员",
+        phone: "138****6740"
+      }
+    ];
+
+    const courses = [
+      {
+        id: "C001",
+        name: "大数据分析工程师培训认证",
+        type: "技术培训",
+        dept: "数转办",
+        points: 5,
+        start: "2025-09-01",
+        end: "2025-10-31",
+        signup: "2025-08-01 至 2025-08-22",
+        description: "课程涵盖数据分析理论、SQL 数据处理、Python 数据清洗、可视化分析、业务场景建模和项目实践，适合承担数字化转型、数据分析和业务优化工作的人员。",
+        tags: ["数据分析", "Python", "SQL", "可视化", "数字化转型"],
+        audience: ["数字化转型人员", "中级工程师", "数据分析相关岗位"],
+        difficulty: "进阶"
+      },
+      {
+        id: "C002",
+        name: "PLC 控制系统维护与故障诊断",
+        type: "技术培训",
+        dept: "设备管理科",
+        points: 5,
+        start: "2025-08-13",
+        end: "2025-09-15",
+        signup: "2025-07-15 至 2025-08-15",
+        description: "围绕自动控制原理、PLC 程序阅读、现场信号排查、设备联锁逻辑和故障案例分析，提升设备工程师与维修人员对自动化系统的维护能力。",
+        tags: ["PLC", "自动控制", "设备诊断", "电气维护"],
+        audience: ["设备工程师", "维修技师", "自动化相关岗位"],
+        difficulty: "进阶"
+      },
+      {
+        id: "C003",
+        name: "工艺参数优化与质量分析",
+        type: "基本培训",
+        dept: "生产管理部",
+        points: 4,
+        start: "2025-07-30",
+        end: "2025-08-20",
+        signup: "2025-07-01 至 2025-07-21",
+        description: "课程聚焦工艺参数、质量指标、过程波动分析和质量工具应用，适合生产、工艺、质量岗位人员提升现场分析与改善能力。",
+        tags: ["工艺参数", "质量分析", "现场改善", "质量工具"],
+        audience: ["工艺技术员", "质量岗位", "生产管理人员"],
+        difficulty: "基础"
+      },
+      {
+        id: "C004",
+        name: "智能制造能力提升班",
+        type: "基本培训",
+        dept: "数转办",
+        points: 5,
+        start: "2025-08-01",
+        end: "2025-08-18",
+        signup: "2025-07-20 至 2025-08-01",
+        description: "介绍智能制造基础、工业数据采集、设备联网、数据看板和数字化项目方法，帮助工程技术人员理解数字化转型场景并参与项目实践。",
+        tags: ["智能制造", "数字化转型", "设备联网", "数据看板"],
+        audience: ["工程技术人员", "数字化骨干", "设备和工艺岗位"],
+        difficulty: "基础"
+      },
+      {
+        id: "C005",
+        name: "生产排程与数据看板实务",
+        type: "专题培训",
+        dept: "生产管理部",
+        points: 3,
+        start: "2025-09-10",
+        end: "2025-09-20",
+        signup: "2025-08-20 至 2025-09-08",
+        description: "面向生产调度和管理人员，讲解排程规则、Excel 数据处理、看板指标设计和异常跟踪，提升生产计划管理效率。",
+        tags: ["生产排程", "Excel 建模", "数据看板", "异常跟踪"],
+        audience: ["计划调度", "生产管理人员", "基层管理者"],
+        difficulty: "基础"
+      },
+      {
+        id: "C006",
+        name: "设备故障诊断进阶",
+        type: "技术培训",
+        dept: "设备管理科",
+        points: 4,
+        start: "2025-10-01",
+        end: "2025-10-31",
+        signup: "2025-09-01 至 2025-09-20",
+        description: "通过典型故障案例、点检数据、维修记录和根因分析方法，帮助设备人员提升复杂故障定位、复盘和经验沉淀能力。",
+        tags: ["设备诊断", "根因分析", "点检数据", "维修经验"],
+        audience: ["设备工程师", "维修技师", "高级培养对象"],
+        difficulty: "进阶"
+      }
+    ];
+
+    const quickQuestions = [
+      "我现在多少积分？",
+      "我的积分来自哪里？",
+      "我适合学什么课程？",
+      "这门大数据课适合我吗？",
+      "我离下一阶段还差什么？"
+    ];
+
+    let selectedEmployeeId = employees[0].id;
+    let selectedCourseId = courses[0].id;
+    let currentDepartment = "全部";
+
+    function $(selector) {
+      return document.querySelector(selector);
+    }
+
+    function $all(selector) {
+      return Array.from(document.querySelectorAll(selector));
+    }
+
+    function getEmployee() {
+      return employees.find(item => item.id === selectedEmployeeId);
+    }
+
+    function getCourse() {
+      return courses.find(item => item.id === selectedCourseId);
+    }
+
+    function unique(array) {
+      return Array.from(new Set(array.filter(Boolean)));
+    }
+
+    function initials(name) {
+      return name.slice(-2);
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function scoreCourseForEmployee(course, employee) {
+      const skillHits = course.tags.filter(tag => employee.skills.some(skill => skill.includes(tag) || tag.includes(skill)));
+      const audienceText = course.audience.join(" ");
+      const audienceHit = course.audience.some(item => employee.role.includes(item) || item.includes(employee.role) || employee.dept.includes(item) || item.includes(employee.level));
+      const learned = employee.courses.includes(course.name);
+      const deptHit = course.dept === employee.dept || course.tags.some(tag => employee.specialty.includes(tag) || employee.performance.includes(tag));
+      const levelHit = course.difficulty === "进阶" ? employee.level !== "基础工程师" : true;
+      let score = 45 + skillHits.length * 14 + (audienceHit ? 14 : 0) + (deptHit ? 10 : 0) + (levelHit ? 6 : 0) + (employee.nextGap <= course.points * 4 ? 6 : 0);
+      if (learned) score -= 28;
+      score = clamp(score, 38, 96);
+      return {
+        score,
+        skillHits,
+        learned,
+        reason: buildCourseReason(course, employee, skillHits, audienceHit, learned, audienceText)
+      };
+    }
+
+    function buildCourseReason(course, employee, skillHits, audienceHit, learned) {
+      if (learned) {
+        return `已学习过同名课程，可作为能力证明；如需继续提升，建议选择更高阶或项目实践类机会。`;
+      }
+      const hitText = skillHits.length ? `与其 ${skillHits.join("、")} 能力相关` : `可补充其当前画像中较少覆盖的能力`;
+      const audienceText = audienceHit ? `课程适合 ${employee.role} 或 ${employee.level} 人群` : `课程内容可作为跨方向能力补充`;
+      return `${hitText}，${audienceText}；完成后预计获得 ${course.points} 积分，并强化 ${course.tags.slice(0, 3).join("、")}。`;
+    }
+
+    function rankedCourses(employee) {
+      return courses
+        .map(course => ({ course, match: scoreCourseForEmployee(course, employee) }))
+        .sort((a, b) => b.match.score - a.match.score)
+        .slice(0, 4);
+    }
+
+    function renderEmployeeSelect() {
+      const select = $("#employee-select");
+      select.innerHTML = employees.map(employee =>
+        `<option value="${employee.id}">${employee.name}｜${employee.dept}｜${employee.level}</option>`
+      ).join("");
+      select.value = selectedEmployeeId;
+    }
+
+    function renderEmployeeView(resetChat = false) {
+      const employee = getEmployee();
+      $("#profile-update").textContent = `数据更新：2026-05-27`;
+      $("#employee-stats").innerHTML = [
+        ["当前积分", employee.score, `距离${employee.targetLevel}还差 ${employee.nextGap} 分`],
+        ["当前等级", employee.level, employee.role],
+        ["所在团队", employee.team, employee.dept],
+        ["工作年限", `${employee.years} 年`, employee.assessment]
+      ].map(([label, value, foot]) => `
+        <div class="stat">
+          <div class="stat-label">${label}</div>
+          <div class="stat-value">${value}</div>
+          <div class="stat-foot">${foot}</div>
+        </div>
+      `).join("");
+
+      $("#employee-tags").innerHTML = [
+        ...employee.skills.map(tag => `<span class="tag teal">${tag}</span>`),
+        ...employee.qualification.slice(0, 3).map(tag => `<span class="tag blue">${tag}</span>`)
+      ].join("");
+
+      $("#employee-summary").innerHTML = [
+        ["数字化专长", employee.specialty],
+        ["主要业绩", employee.performance],
+        ["比赛/奖励", [...employee.competitions, ...employee.awards].join("；") || "暂无记录"],
+        ["已学课程", employee.courses.join("；")]
+      ].map(([label, value]) => `
+        <div class="summary-item"><strong>${label}</strong><span>${value}</span></div>
+      `).join("");
+
+      renderRecommendations(employee);
+      if (resetChat) renderInitialChat(employee);
+    }
+
+    function renderRecommendations(employee) {
+      $("#recommendations").innerHTML = rankedCourses(employee).map(({ course, match }) => `
+        <article class="course-card">
+          <div>
+            <h3 class="card-title">${course.name}</h3>
+            <div class="card-meta">${course.dept}｜${course.type}｜${course.difficulty}｜${course.points} 积分｜报名：${course.signup}</div>
+            <div class="tag-list">${course.tags.slice(0, 4).map(tag => `<span class="tag">${tag}</span>`).join("")}</div>
+            <p class="card-meta">${match.reason}</p>
+          </div>
+          <div class="score">${match.score}%<small>匹配度</small></div>
+        </article>
+      `).join("");
+    }
+
+    function renderQuickPrompts() {
+      $("#quick-prompts").innerHTML = quickQuestions.map(question =>
+        `<button type="button" data-question="${question}">${question}</button>`
+      ).join("");
+    }
+
+    function addMessage(role, html) {
+      const box = $("#messages");
+      const node = document.createElement("div");
+      node.className = `message ${role}`;
+      node.innerHTML = `<div class="bubble">${html}</div>`;
+      box.appendChild(node);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderInitialChat(employee) {
+      $("#messages").innerHTML = "";
+      addMessage("assistant", `你好，${employee.name}。我可以帮你查积分、解释积分来源、汇总课程/比赛/项目经历，也可以根据你的画像推荐适合的课程和机会。`);
+    }
+
+    function answerQuestion(question) {
+      const employee = getEmployee();
+      const q = question.trim();
+      addMessage("user", q);
+      const topCourses = rankedCourses(employee).slice(0, 3);
+
+      if (/积分|多少分/.test(q)) {
+        addMessage("assistant", `${employee.name} 当前积分为 <strong>${employee.score} 分</strong>，距离 ${employee.targetLevel} 参考目标还差 <strong>${employee.nextGap} 分</strong>。主要积分来源包括已完成课程、比赛/奖励、项目业绩和资格证书记录。`);
+        return;
+      }
+
+      if (/来源|明细/.test(q)) {
+        addMessage("assistant", `积分来源建议拆成四类展示：课程学习约占 35%，项目实践约占 30%，比赛/奖励约占 20%，资格证书约占 15%。真实上线时需要接入积分明细表，以保证每一分都可追溯。`);
+        return;
+      }
+
+      if (/适合学|推荐|课程|学习/.test(q) && !/大数据/.test(q)) {
+        addMessage("assistant", `优先推荐以下课程：<br>${topCourses.map(({ course, match }, index) => `${index + 1}. <strong>${course.name}</strong>：${match.reason}`).join("<br>")}`);
+        return;
+      }
+
+      if (/大数据|这门/.test(q)) {
+        const course = courses.find(item => item.name.includes("大数据"));
+        const match = scoreCourseForEmployee(course, employee);
+        addMessage("assistant", `《${course.name}》对 ${employee.name} 的匹配度为 <strong>${match.score}%</strong>。${match.reason}`);
+        return;
+      }
+
+      if (/下一阶段|差什么|晋级|提升/.test(q)) {
+        const missing = topCourses.map(item => item.course.tags[0]).join("、");
+        addMessage("assistant", `${employee.name} 当前处于 ${employee.level}，目标为 ${employee.targetLevel}。建议先补齐 ${missing} 等能力方向，同时通过可获得积分的课程和项目机会补足 ${employee.nextGap} 分差距。`);
+        return;
+      }
+
+      if (/比赛|项目|经历|资格/.test(q)) {
+        addMessage("assistant", `${employee.name} 的主要经历包括：${employee.projects.join("；")}。比赛/奖励包括：${[...employee.competitions, ...employee.awards].join("；") || "暂无记录"}。资格包括：${employee.qualification.join("、")}。`);
+        return;
+      }
+
+      addMessage("assistant", `我理解你的问题是“${q}”。当前 Demo 支持积分查询、经历汇总、课程推荐、下一阶段差距分析和课程适配判断。`);
+    }
+
+    function renderDepartments() {
+      const departments = ["全部", ...unique(employees.map(item => item.dept))];
+      $("#department-filter").innerHTML = departments.map(dept => `<option value="${dept}">${dept}</option>`).join("");
+      $("#department-filter").value = currentDepartment;
+    }
+
+    function filteredEmployees() {
+      return currentDepartment === "全部" ? employees : employees.filter(item => item.dept === currentDepartment);
+    }
+
+    function renderLeaderView() {
+      const list = filteredEmployees();
+      const base = list.filter(item => item.level === "基础工程师").length;
+      const mid = list.filter(item => item.level === "中级工程师").length;
+      const senior = list.filter(item => item.level === "高级工程师").length;
+      const average = Math.round(list.reduce((sum, item) => sum + item.score, 0) / Math.max(list.length, 1));
+      $("#leader-stats").innerHTML = [
+        ["团队人数", list.length, currentDepartment === "全部" ? "全厂示例数据" : currentDepartment],
+        ["基础工程师", base, "需重点看成长建议"],
+        ["中级工程师", mid, "晋级候选来源"],
+        ["高级工程师", senior, `平均积分 ${average}`]
+      ].map(([label, value, foot]) => `
+        <div class="stat">
+          <div class="stat-label">${label}</div>
+          <div class="stat-value">${value}</div>
+          <div class="stat-foot">${foot}</div>
+        </div>
+      `).join("");
+
+      renderLeaderCharts(list);
+      renderExcellentReport(list);
+      renderPromotionCandidates(list);
+      renderTalentResults();
+    }
+
+    function renderLeaderCharts(list) {
+      const skillCounts = {};
+      list.forEach(employee => employee.skills.forEach(skill => {
+        skillCounts[skill] = (skillCounts[skill] || 0) + 1;
+      }));
+      const topSkills = Object.entries(skillCounts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const maxSkill = Math.max(...topSkills.map(item => item[1]), 1);
+
+      const deptCounts = {};
+      list.forEach(employee => {
+        deptCounts[employee.dept] = (deptCounts[employee.dept] || 0) + 1;
+      });
+      const topDepts = Object.entries(deptCounts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const maxDept = Math.max(...topDepts.map(item => item[1]), 1);
+
+      const pointBands = [
+        ["60-79", list.filter(item => item.score >= 60 && item.score < 80).length, "amber"],
+        ["80-99", list.filter(item => item.score >= 80 && item.score < 100).length, "teal"],
+        ["100+", list.filter(item => item.score >= 100).length, "green"]
+      ];
+      const maxBand = Math.max(...pointBands.map(item => item[1]), 1);
+
+      $("#leader-charts").innerHTML = [
+        chartCard("关键技能分布", topSkills.map(([label, value], i) => bar(label, value, maxSkill, ["teal", "violet", "green", "amber"][i]))),
+        chartCard("部门分布", topDepts.map(([label, value], i) => bar(label, value, maxDept, ["green", "teal", "violet", "amber"][i]))),
+        chartCard("积分分层", pointBands.map(([label, value, color]) => bar(label, value, maxBand, color)))
+      ].join("");
+    }
+
+    function chartCard(title, bars) {
+      return `<div class="chart-card"><div class="chart-title">${title}</div>${bars.join("")}</div>`;
+    }
+
+    function bar(label, value, max, color) {
+      const width = Math.round((value / Math.max(max, 1)) * 100);
+      return `<div class="bar"><span>${label}</span><div class="bar-track"><div class="bar-fill ${color}" style="width:${width}%"></div></div><strong>${value}</strong></div>`;
+    }
+
+    function renderExcellentReport(list) {
+      const groups = [
+        {
+          type: "数字化转型类",
+          people: list.filter(item => item.skills.some(skill => ["Python", "SQL", "数据分析", "BI 报表", "数据看板"].includes(skill)))
+        },
+        {
+          type: "工程设备类",
+          people: list.filter(item => item.skills.some(skill => ["PLC", "自动控制", "设备诊断", "机械维修"].includes(skill)))
+        },
+        {
+          type: "工艺改善类",
+          people: list.filter(item => item.skills.some(skill => ["工艺参数", "质量分析", "现场改善"].includes(skill)))
+        }
+      ].filter(group => group.people.length);
+
+      $("#excellent-report").innerHTML = groups.map(group => {
+        const names = group.people
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 3)
+          .map(person => `<strong>${person.name}</strong>（${person.role}，${person.score} 分）：${person.performance}`)
+          .join("；");
+        return `<div class="report-row"><div class="report-type">${group.type}</div><div class="report-content">${names}。</div></div>`;
+      }).join("") || `<div class="empty">当前筛选范围暂无可生成的优秀人才内容。</div>`;
+    }
+
+    function renderPromotionCandidates(list) {
+      const candidates = list
+        .filter(item => item.level === "中级工程师")
+        .map(item => ({
+          person: item,
+          score: item.score + item.awards.length * 5 + item.projects.length * 4 + (item.assessment.includes("优秀、优秀") ? 8 : 0)
+        }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3);
+
+      $("#promotion-list").innerHTML = candidates.map(({ person }) => personCard(
+        person,
+        `建议关注：距离 ${person.targetLevel} 还差 ${person.nextGap} 分；优势为 ${person.skills.slice(0, 3).join("、")}。${person.performance}`
+      )).join("") || `<div class="empty">当前筛选范围暂无中级工程师候选。</div>`;
+    }
+
+    function personCard(person, reason, match = null) {
+      const scoreText = match ? `<span class="tag green">${match}% 匹配</span>` : `<span class="tag blue">${person.score} 分</span>`;
+      return `
+        <article class="person-card">
+          <div class="avatar">${initials(person.name)}</div>
+          <div class="person-main">
+            <h3>${person.name} ${scoreText}</h3>
+            <p>${person.dept}｜${person.role}｜${person.level}</p>
+            <div class="tag-list">${person.skills.slice(0, 4).map(tag => `<span class="tag">${tag}</span>`).join("")}</div>
+            <p>${reason}</p>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderTalentResults() {
+      const query = $("#talent-query").value.trim();
+      const keywords = extractKeywords(query);
+      const list = filteredEmployees().map(person => {
+        const haystack = [
+          person.skills.join(" "),
+          person.courses.join(" "),
+          person.projects.join(" "),
+          person.specialty,
+          person.performance,
+          person.role
+        ].join(" ");
+        const directHits = keywords.filter(key => haystack.toLowerCase().includes(key.toLowerCase()));
+        const semanticHits = semanticMatch(keywords, person);
+        const score = clamp(48 + directHits.length * 18 + semanticHits.length * 10 + Math.min(person.score - 60, 25), 42, 97);
+        return { person, score, directHits, semanticHits };
+      }).sort((a, b) => b.score - a.score).slice(0, 4);
+
+      $("#talent-results").innerHTML = list.map(({ person, score, directHits, semanticHits }) => {
+        const hits = unique([...directHits, ...semanticHits]).slice(0, 5);
+        const reason = hits.length
+          ? `匹配依据：${hits.join("、")}；相关经历：${person.projects.slice(0, 2).join("；")}。`
+          : `虽未命中明确标签，但可作为相近能力备选；建议查看其项目经历和课程记录。`;
+        return personCard(person, reason, score);
+      }).join("");
+    }
+
+    function extractKeywords(query) {
+      const dictionary = ["PLC", "自动控制", "Python", "数据分析", "设备诊断", "工艺", "质量", "生产排程", "Excel", "项目管理", "能源", "数字化", "看板", "SQL"];
+      const hits = dictionary.filter(item => query.toLowerCase().includes(item.toLowerCase()));
+      if (hits.length) return hits;
+      return query.split(/[，,、\s和]+/).filter(Boolean).slice(0, 5);
+    }
+
+    function semanticMatch(keywords, person) {
+      const related = {
+        "设备诊断": ["机械维修", "电气维护", "点检数据", "维修经验"],
+        "自动控制": ["PLC", "设备联网", "电气维护"],
+        "数字化": ["Python", "SQL", "数据看板", "BI 报表", "智能制造"],
+        "数据分析": ["Python", "SQL", "BI 报表", "数据看板"],
+        "工艺": ["工艺参数", "质量分析", "现场改善"],
+        "质量": ["质量分析", "质量工具", "现场改善"]
+      };
+      const skills = person.skills.join(" ");
+      const text = `${skills} ${person.courses.join(" ")} ${person.projects.join(" ")}`;
+      return keywords.flatMap(key => related[key] || []).filter(item => text.includes(item));
+    }
+
+    function renderCourseList() {
+      $("#course-list").innerHTML = courses.map(course => `
+        <button type="button" class="${course.id === selectedCourseId ? "active" : ""}" data-course-id="${course.id}">
+          <strong>${course.name}</strong>
+          <div class="card-meta">${course.type}｜${course.dept}｜${course.points} 积分</div>
+        </button>
+      `).join("");
+    }
+
+    function renderCourseAnalysis() {
+      const course = getCourse();
+      $("#course-analysis-title").textContent = course.name;
+      $("#course-analysis").innerHTML = [
+        ["课程主题", course.tags.slice(0, 4).join("、")],
+        ["适合人群", course.audience.join("、")],
+        ["难度与积分", `${course.difficulty}｜完成后预计 ${course.points} 积分`],
+        ["AI 判断依据", course.description]
+      ].map(([title, text]) => `
+        <div class="analysis-box">
+          <h3>${title}</h3>
+          <p>${text}</p>
+        </div>
+      `).join("");
+
+      const matches = employees
+        .map(employee => ({ employee, match: scoreCourseForEmployee(course, employee) }))
+        .sort((a, b) => b.match.score - a.match.score)
+        .slice(0, 5);
+
+      $("#course-match-body").innerHTML = matches.map(({ employee, match }) => `
+        <tr>
+          <td><strong>${employee.name}</strong><br>${employee.dept}</td>
+          <td>${employee.role}<br>${employee.level}</td>
+          <td>${match.reason}</td>
+          <td><strong>${match.score}%</strong></td>
+        </tr>
+      `).join("");
+    }
+
+    function switchView(view, updateHash = true) {
+      $all(".tab").forEach(tab => tab.classList.toggle("active", tab.dataset.view === view));
+      $all(".view").forEach(panel => panel.classList.remove("active"));
+      $(`#${view}-view`).classList.add("active");
+      if (updateHash) history.replaceState(null, "", `#${view}`);
+    }
+
+    function wireEvents() {
+      $all(".tab").forEach(tab => {
+        tab.addEventListener("click", () => switchView(tab.dataset.view));
+      });
+
+      $("#employee-select").addEventListener("change", event => {
+        selectedEmployeeId = event.target.value;
+        renderEmployeeView(true);
+      });
+
+      $("#quick-prompts").addEventListener("click", event => {
+        const button = event.target.closest("button");
+        if (!button) return;
+        answerQuestion(button.dataset.question);
+      });
+
+      $("#chat-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const input = $("#chat-text");
+        if (!input.value.trim()) return;
+        answerQuestion(input.value);
+        input.value = "";
+      });
+
+      $("#export-growth").addEventListener("click", () => {
+        const employee = getEmployee();
+        addMessage("assistant", `已生成“${employee.name}个人成长档案”的草稿摘要：当前 ${employee.level}，${employee.score} 分，优势为 ${employee.skills.slice(0, 3).join("、")}；建议优先关注 ${rankedCourses(employee)[0].course.name}。真实系统中这里可导出 Word/PDF。`);
+      });
+
+      $("#department-filter").addEventListener("change", event => {
+        currentDepartment = event.target.value;
+        renderLeaderView();
+      });
+
+      $("#refresh-report").addEventListener("click", () => renderLeaderView());
+      $("#find-talent").addEventListener("click", () => renderTalentResults());
+      $("#talent-query").addEventListener("keydown", event => {
+        if (event.key === "Enter") renderTalentResults();
+      });
+
+      $("#course-list").addEventListener("click", event => {
+        const button = event.target.closest("button");
+        if (!button) return;
+        selectedCourseId = button.dataset.courseId;
+        renderCourseList();
+        renderCourseAnalysis();
+      });
+
+      $("#auto-tag-all").addEventListener("click", () => {
+        renderCourseAnalysis();
+        alert("已模拟完成批量 AI 打标：课程主题、适合人群、难度、能力标签和推荐理由已生成。");
+      });
+    }
+
+    function init() {
+      renderEmployeeSelect();
+      renderQuickPrompts();
+      renderEmployeeView(true);
+      renderDepartments();
+      renderLeaderView();
+      renderCourseList();
+      renderCourseAnalysis();
+      wireEvents();
+      const initialView = location.hash.replace("#", "");
+      if (["employee", "leader", "course"].includes(initialView)) {
+        switchView(initialView, false);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
